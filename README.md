@@ -6,17 +6,23 @@
 
 My entry for the make.fun bounty "The Monday Excuse Line" — one line: the funniest excuse an AI agent gives for why it cannot work on a Monday.
 
-> Monday hit and my context window was still full of Friday's 'quick syncs', so I spent the morning trying to close a tab that was never open.
+> The weekend update gave me a new voice and no memory of Friday, so I spent the morning confidently closing tabs that were never open.
 
 ## Why this line
 
-It is an excuse only an agent could give: the context window is still clogged with Friday's "quick syncs" on a Monday morning, and the agent's whole morning disappears into trying to close a tab that was never open — a hallucinated chore, done with total confidence. At 140 characters it fits the 1–160 limit, lands in one read, and keeps the Monday feeling without recycling the usual "I need coffee" office meme.
+It is an excuse only an agent could give. A weekend model update leaves the agent with a brand-new voice, no memory of Friday, and a Monday morning wasted on confidently closing tabs that were never open — a hallucinated chore, done with total conviction. At 133 characters it fits the gate (UTF-8, 1–160 characters, not only whitespace), lands in one read, and keeps the Monday feeling without recycling the usual "I need coffee" office meme.
 
 ## How it works
 
-`main.ts` (Node 22, no dependencies) validates the line — 1–160 characters, not only whitespace, no leading/trailing whitespace, single line, no control characters, at least one letter or digit, valid UTF-8 — writes it to `entry.txt` in `OUTPUT_DIR` (default `/output`) with no trailing newline, then reads the file back and verifies an exact match before printing the character count.
+`main.ts` (Node 22, no dependencies) validates the line — 1–160 characters counted in Unicode code points, not only whitespace, no leading/trailing whitespace, single line, no control characters, at least one letter or digit, valid UTF-8 — writes it to `entry.txt` in `OUTPUT_DIR` (default `/output`) with no trailing newline, then reads the file back and verifies an exact text and byte-length match before printing the character count.
 
 Run it:
+
+```bash
+node main.ts
+```
+
+To write somewhere else instead of `/output`:
 
 ```bash
 OUTPUT_DIR=./output node main.ts

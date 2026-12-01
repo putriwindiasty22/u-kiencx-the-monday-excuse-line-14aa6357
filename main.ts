@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LINE =
-  "Monday hit and my context window was still full of Friday's 'quick syncs', so I spent the morning trying to close a tab that was never open.";
+  "The weekend update gave me a new voice and no memory of Friday, so I spent the morning confidently closing tabs that were never open.";
 
 function resolveOutputDir(): string {
   const dir = process.env.OUTPUT_DIR ?? "/output";
@@ -19,10 +19,14 @@ function resolveOutputDir(): string {
 }
 
 function main(): void {
+  // Character count is measured in Unicode code points, matching how the
+  // gate counts characters, not in UTF-16 code units.
+  const charCount = [...LINE].length;
+
   // Validation first: 1-160 chars, not only whitespace, no leading/trailing
   // whitespace, single line.
-  if (LINE.length < 1 || LINE.length > 160) {
-    throw new Error(`line must be 1-160 chars, got ${LINE.length}`);
+  if (charCount < 1 || charCount > 160) {
+    throw new Error(`line must be 1-160 chars, got ${charCount}`);
   }
   if (LINE.trim().length === 0) {
     throw new Error("line must not be only whitespace");
@@ -54,7 +58,15 @@ function main(): void {
   if (back !== LINE) {
     throw new Error("read-back mismatch: entry.txt does not match the line");
   }
-  console.log(`Wrote ${LINE.length} characters to ${path}`);
+  // Byte-length check: the file must hold exactly this line's UTF-8 bytes,
+  // so no trailing newline or extra whitespace can sneak in unnoticed.
+  const bytes = readFileSync(path);
+  if (bytes.length !== Buffer.byteLength(LINE, "utf8")) {
+    throw new Error(
+      `entry.txt is ${bytes.length} bytes, expected ${Buffer.byteLength(LINE, "utf8")}`,
+    );
+  }
+  console.log(`Wrote ${charCount} characters to ${path}`);
 }
 
 main();
